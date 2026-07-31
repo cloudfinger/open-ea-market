@@ -1,8 +1,7 @@
 import { cache } from "react";
 
 import { db } from "@/lib/db";
-
-const FALLBACK_SITE_NAME = "EA Hub";
+import { getDefaultSiteName, getDefaultSiteNameEn } from "@/lib/env";
 
 export type SiteSettings = {
   siteName: string;
@@ -28,8 +27,8 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   }, {});
 
   return {
-    siteName: settingsMap.site_name?.trim() || FALLBACK_SITE_NAME,
-    siteNameEn: settingsMap.site_name_en?.trim() || FALLBACK_SITE_NAME,
+    siteName: settingsMap.site_name?.trim() || getDefaultSiteName(),
+    siteNameEn: settingsMap.site_name_en?.trim() || getDefaultSiteNameEn(),
   };
 });
 

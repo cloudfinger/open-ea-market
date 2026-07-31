@@ -8,12 +8,13 @@ import {
   generateUniqueAffiliateCode,
   normalizeReferralCode,
 } from "@/lib/affiliates";
+import { getAppUrl } from "@/lib/env";
 
 export async function POST(request: Request) {
   try {
     // Rate limiting
     const ip = getClientIp(request);
-    const rateLimitResult = registerRateLimit.check(3, ip);
+    const rateLimitResult = registerRateLimit.check(ip);
     
     if (!rateLimitResult.success) {
       return NextResponse.json(
@@ -116,7 +117,7 @@ export async function POST(request: Request) {
       return createdUser;
     });
 
-    const loginLink = `${process.env.NEXT_PUBLIC_APP_URL}/${normalizedLocale}/auth/login`;
+    const loginLink = `${getAppUrl()}/${normalizedLocale}/auth/login`;
     const { subject, html } = generateRegistrationWelcomeEmail(loginLink, normalizedLocale);
 
     try {

@@ -13,6 +13,11 @@ import { formatDate } from "@/lib/utils";
 
 type VipPlan = "MONTHLY" | "YEARLY";
 
+const VIP_PLAN_DAYS: Record<VipPlan, string | undefined> = {
+  MONTHLY: process.env.NEXT_PUBLIC_VIP_MONTHLY_DAYS,
+  YEARLY: process.env.NEXT_PUBLIC_VIP_YEARLY_DAYS,
+};
+
 interface VipRecord {
   id: string;
   plan: VipPlan;
@@ -105,7 +110,7 @@ export default function AdminVipPage() {
     const confirmed = window.confirm(
       t("admin.extendVipConfirm", {
         email: user.email,
-        days: plan === "MONTHLY" ? 30 : 365,
+        days: getVipPlanDays(plan),
       })
     );
 
@@ -331,4 +336,15 @@ export default function AdminVipPage() {
       )}
     </div>
   );
+}
+
+function getVipPlanDays(plan: VipPlan) {
+  const value = VIP_PLAN_DAYS[plan];
+  const parsed = Number(value);
+
+  if (!value || !Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error(`NEXT_PUBLIC_VIP_${plan}_DAYS must be a positive number`);
+  }
+
+  return parsed;
 }

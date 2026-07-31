@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { uploadFile, ALLOWED_ZIP_TYPES, MAX_FILE_SIZE } from "@/lib/upload";
+import { uploadFile, ALLOWED_ZIP_TYPES, getMaxProductFileSize } from "@/lib/upload";
 
 export async function POST(request: Request) {
   try {
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await uploadFile(file, "products", ALLOWED_ZIP_TYPES, MAX_FILE_SIZE);
+    const result = await uploadFile(file, "products", ALLOWED_ZIP_TYPES, getMaxProductFileSize());
 
     return NextResponse.json({
       filePath: result.filePath,

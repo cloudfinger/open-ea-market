@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getAppUrl } from "@/lib/env";
 import {
-  stripe,
   formatAmountForStripe,
+  getStripe,
+  getStripeCurrency,
   getStripePaymentMethodOptions,
   getStripePaymentMethodTypes,
-  STRIPE_CURRENCY,
 } from "@/lib/stripe";
 
 export async function POST(request: Request) {
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
     let customerId = user.stripeCustomerId;
 
     if (!customerId) {
+      const stripe = getStripe();
       const customer = await stripe.customers.create({
         email: session.user.email!,
         name: session.user.name || undefined,
@@ -90,18 +92,23 @@ export async function POST(request: Request) {
       });
     }
 
+    const stripe = getStripe();
+    const stripeCurrency = getStripeCurrency();
+
     // Create order
     const order = await db.order.create({
       data: {
         userId: session.user.id,
         productId,
         amount: product.price,
-        currency: STRIPE_CURRENCY.toUpperCase(),
+        currency: stripeCurrency.toUpperCase(),
         status: "PENDING",
       },
     });
 
     const paymentMethodTypes = getStripePaymentMethodTypes();
+
+    const appUrl = getAppUrl();
 
     // Create Stripe checkout session
     const checkoutSession = await stripe.checkout.sessions.create({
@@ -111,12 +118,12 @@ export async function POST(request: Request) {
       line_items: [
         {
           price_data: {
-            currency: STRIPE_CURRENCY,
+            currency: stripeCurrency,
             product_data: {
               name: product.name,
               description: product.description.substring(0, 200),
               images: product.thumbnailUrl
-                ? [`${process.env.NEXT_PUBLIC_APP_URL}/api/files/${product.thumbnailUrl}`]
+                ? [`${appUrl}/api/files/${product.thumbnailUrl}`]
                 : [],
             },
             unit_amount: formatAmountForStripe(Number(product.price)),
@@ -125,8 +132,8 @@ export async function POST(request: Request) {
         },
       ],
       mode: "payment",
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/cancel`,
+      success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${appUrl}/checkout/cancel`,
       metadata: {
         orderId: order.id,
         userId: session.user.id,

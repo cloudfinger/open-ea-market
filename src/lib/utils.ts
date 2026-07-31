@@ -17,13 +17,19 @@ export function getClientIp(request: Request): string {
     return realIp;
   }
   
-  return "127.0.0.1";
+  return "unknown";
 }
 
-export function formatPrice(price: number, currency: string = "CNY"): string {
+export function formatPrice(price: number, currency?: string): string {
+  const resolvedCurrency = currency || process.env.NEXT_PUBLIC_DEFAULT_CURRENCY;
+
+  if (!resolvedCurrency) {
+    throw new Error("NEXT_PUBLIC_DEFAULT_CURRENCY is not set");
+  }
+
   return new Intl.NumberFormat("zh-CN", {
     style: "currency",
-    currency: currency,
+    currency: resolvedCurrency,
   }).format(price);
 }
 

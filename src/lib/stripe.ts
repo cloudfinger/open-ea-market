@@ -1,27 +1,38 @@
 import Stripe from "stripe";
+import { requireEnv } from "./env";
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error("STRIPE_SECRET_KEY is not set");
+let stripeClient: Stripe | null = null;
+
+export function getStripe() {
+  if (!stripeClient) {
+    stripeClient = new Stripe(requireEnv("STRIPE_SECRET_KEY"), {
+      apiVersion: "2026-04-22.dahlia",
+      typescript: true,
+    });
+  }
+
+  return stripeClient;
 }
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2026-04-22.dahlia",
-  typescript: true,
-});
-
-export const STRIPE_CURRENCY = "cny";
+export function getStripeCurrency() {
+  return requireEnv("STRIPE_CURRENCY").toLowerCase();
+}
 
 type SupportedPaymentMethodType = "card" | "wechat_pay";
 
 export function getStripePaymentMethodTypes(): SupportedPaymentMethodType[] {
-  const methods = (process.env.STRIPE_PAYMENT_METHOD_TYPES || "card")
+  const methods = requireEnv("STRIPE_PAYMENT_METHOD_TYPES")
     .split(",")
     .map((method) => method.trim())
     .filter((method): method is SupportedPaymentMethodType =>
       method === "card" || method === "wechat_pay"
     );
 
-  return methods.length > 0 ? methods : ["card"];
+  if (methods.length === 0) {
+    throw new Error("STRIPE_PAYMENT_METHOD_TYPES has no supported payment methods");
+  }
+
+  return methods;
 }
 
 export function getStripePaymentMethodOptions(methods: SupportedPaymentMethodType[]) {

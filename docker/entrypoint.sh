@@ -7,9 +7,14 @@ if [ -n "$DATABASE_URL" ]; then
 const net = require("net");
 
 const databaseUrl = process.env.DATABASE_URL;
-const timeoutMs = Number(process.env.DB_WAIT_TIMEOUT_MS || 60000);
+const timeoutMs = Number(process.env.DB_WAIT_TIMEOUT_MS);
 const startedAt = Date.now();
 let target;
+
+if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+  console.error("DB_WAIT_TIMEOUT_MS must be a positive number");
+  process.exit(1);
+}
 
 try {
   target = new URL(databaseUrl);
@@ -19,7 +24,12 @@ try {
 }
 
 const host = target.hostname;
-const port = Number(target.port || 5432);
+const port = Number(target.port);
+
+if (!target.port || !Number.isFinite(port) || port <= 0) {
+  console.error("DATABASE_URL must include a valid port");
+  process.exit(1);
+}
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -56,7 +66,7 @@ function canConnect() {
 NODE
 fi
 
-if [ "${RUN_PRISMA_PUSH:-true}" != "false" ]; then
+if [ "$RUN_PRISMA_PUSH" = "true" ]; then
   echo "Syncing Prisma schema..."
   npx prisma db push
 fi

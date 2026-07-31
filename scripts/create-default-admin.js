@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 
 const DEFAULT_ADMIN_EMAIL = process.env.DEFAULT_ADMIN_EMAIL?.trim().toLowerCase();
 const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD;
-const DEFAULT_ADMIN_NAME = process.env.DEFAULT_ADMIN_NAME?.trim() || "Admin";
+const DEFAULT_ADMIN_NAME = process.env.DEFAULT_ADMIN_NAME?.trim();
 const RESET_PASSWORD = process.env.DEFAULT_ADMIN_RESET_PASSWORD === "true";
 
 function createAffiliateCodeCandidate(length = 8) {
@@ -39,8 +39,10 @@ async function generateUniqueAffiliateCode() {
 }
 
 async function main() {
-  if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD) {
-    console.log("Default admin skipped: DEFAULT_ADMIN_EMAIL or DEFAULT_ADMIN_PASSWORD is not set.");
+  if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD || !DEFAULT_ADMIN_NAME) {
+    console.log(
+      "Default admin skipped: DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD, or DEFAULT_ADMIN_NAME is not set."
+    );
     return;
   }
 

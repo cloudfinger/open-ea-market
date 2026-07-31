@@ -6,10 +6,15 @@ import {
   type VipPlan,
 } from "./vip-membership";
 
+process.env.VIP_MONTHLY_PRICE = "250";
+process.env.VIP_YEARLY_PRICE = "800";
+process.env.VIP_MONTHLY_DAYS = "30";
+process.env.VIP_YEARLY_DAYS = "365";
+
 const paidAt = new Date("2026-05-30T00:00:00.000Z");
 
-assert.equal(getVipPlanPrice("MONTHLY"), 250);
-assert.equal(getVipPlanPrice("YEARLY"), 800);
+assert.equal(getVipPlanPrice("MONTHLY"), Number(process.env.VIP_MONTHLY_PRICE));
+assert.equal(getVipPlanPrice("YEARLY"), Number(process.env.VIP_YEARLY_PRICE));
 
 const monthlyPeriod = calculateVipPeriod("MONTHLY", paidAt, null);
 assert.equal(monthlyPeriod.currentPeriodStart.toISOString(), "2026-05-30T00:00:00.000Z");

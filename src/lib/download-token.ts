@@ -1,17 +1,13 @@
 import crypto from "crypto";
 
+import { requireEnv, requirePositiveNumberEnv } from "@/lib/env";
+
 function getDownloadSecret() {
-  const secret = process.env.DOWNLOAD_SECRET;
-
-  if (!secret) {
-    throw new Error("DOWNLOAD_SECRET is not set");
-  }
-
-  return secret;
+  return requireEnv("DOWNLOAD_SECRET");
 }
 
 export function generateDownloadToken(userId: string, productId: string): string {
-  const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
+  const expiresAt = Date.now() + requirePositiveNumberEnv("DOWNLOAD_TOKEN_TTL_MS");
   const payload = `${userId}:${productId}:${expiresAt}`;
   const secret = getDownloadSecret();
   const signature = crypto

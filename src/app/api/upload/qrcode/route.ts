@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { uploadFile, ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/lib/upload";
+import { uploadFile, ALLOWED_IMAGE_TYPES, getMaxImageSize } from "@/lib/upload";
 import { db } from "@/lib/db";
 
 export async function POST(request: Request) {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await uploadFile(file, "qrcodes", ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE);
+    const result = await uploadFile(file, "qrcodes", ALLOWED_IMAGE_TYPES, getMaxImageSize());
 
     // Update setting in database
     await db.setting.upsert({

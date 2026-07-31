@@ -48,7 +48,7 @@ cp .env.docker.example .env
 
 Edit `.env` and set your domain, secrets, admin account, Stripe keys, and Brevo key.
 
-For a local test, the defaults are enough:
+For a local UI test, the template values are enough. Before testing payment or email, replace the Stripe and Brevo placeholders with your own keys:
 
 ```bash
 docker compose up --build
@@ -73,7 +73,7 @@ Docker Compose will automatically:
 - wait for the database
 - run `prisma db push`
 - create the default admin account from `.env`
-- start the website on port `3000`
+- start the website on the port configured by `DOCKER_APP_PORT`
 - store uploaded product files in a Docker volume
 
 ## Required `.env` Values For Docker
@@ -82,26 +82,62 @@ At minimum, review these values before public deployment:
 
 ```env
 DOCKER_APP_PORT=3000
+DOCKER_CONTAINER_PORT=3000
+DOCKER_HOSTNAME=0.0.0.0
+DOCKER_UPLOAD_DIR=/app/uploads
+DOCKER_MAX_IMAGE_SIZE_MB=2
+DOCKER_MAX_PRODUCT_FILE_SIZE_MB=100
 
 DOCKER_POSTGRES_PASSWORD=change-this-postgres-password
 DOCKER_DATABASE_URL=postgresql://open_ea_market:change-this-postgres-password@db:5432/open_ea_market
 
 DOCKER_NEXTAUTH_URL=https://your-domain.com
 DOCKER_NEXT_PUBLIC_APP_URL=https://your-domain.com
+DOCKER_NEXT_PUBLIC_DEFAULT_CURRENCY=CNY
+DOCKER_NEXT_PUBLIC_DEFAULT_SITE_NAME=Open EA Market
+DOCKER_NEXT_PUBLIC_DEFAULT_SITE_DESCRIPTION=Self-hosted EA marketplace
+DOCKER_NEXT_PUBLIC_VIP_MONTHLY_DAYS=30
+DOCKER_NEXT_PUBLIC_VIP_YEARLY_DAYS=365
 DOCKER_NEXTAUTH_SECRET=change-this-nextauth-secret-minimum-32-characters
 DOCKER_DOWNLOAD_SECRET=change-this-download-secret-minimum-32-characters
+DOCKER_DOWNLOAD_TOKEN_TTL_MS=300000
+DOCKER_PASSWORD_RESET_TOKEN_TTL_MS=900000
+
+DOCKER_DEFAULT_SITE_NAME=Open EA Market
+DOCKER_DEFAULT_SITE_NAME_EN=Open EA Market
+DOCKER_DEFAULT_WECHAT_QRCODE_URL=
+
+DOCKER_VIP_MONTHLY_PRICE=250
+DOCKER_VIP_YEARLY_PRICE=800
+DOCKER_VIP_MONTHLY_DAYS=30
+DOCKER_VIP_YEARLY_DAYS=365
 
 DOCKER_DEFAULT_ADMIN_EMAIL=admin@open.ea
 DOCKER_DEFAULT_ADMIN_PASSWORD=Admin123456
+DOCKER_DEFAULT_ADMIN_NAME=Admin
 DOCKER_DEFAULT_ADMIN_RESET_PASSWORD=false
 
 DOCKER_STRIPE_SECRET_KEY=sk_live_or_test_xxx
 DOCKER_STRIPE_PUBLISHABLE_KEY=pk_live_or_test_xxx
 DOCKER_STRIPE_WEBHOOK_SECRET=whsec_xxx
+DOCKER_STRIPE_CURRENCY=cny
 DOCKER_STRIPE_PAYMENT_METHOD_TYPES=card
 
 DOCKER_BREVO_API_KEY=xkeysib_xxx
-DOCKER_EMAIL_FROM=noreply@example.com
+DOCKER_BREVO_SENDER_NAME=Open EA Market
+DOCKER_EMAIL_FROM="Open EA Market <noreply@example.com>"
+
+DOCKER_RUN_PRISMA_PUSH=true
+DOCKER_DB_WAIT_TIMEOUT_MS=60000
+
+DOCKER_LOGIN_RATE_LIMIT_MAX=5
+DOCKER_LOGIN_RATE_LIMIT_WINDOW_MS=60000
+DOCKER_REGISTER_RATE_LIMIT_MAX=3
+DOCKER_REGISTER_RATE_LIMIT_WINDOW_MS=60000
+DOCKER_DOWNLOAD_RATE_LIMIT_MAX=10
+DOCKER_DOWNLOAD_RATE_LIMIT_WINDOW_MS=60000
+DOCKER_API_RATE_LIMIT_MAX=100
+DOCKER_API_RATE_LIMIT_WINDOW_MS=60000
 ```
 
 For WeChat Pay through Stripe, enable WeChat Pay in your Stripe Dashboard first, then set:
@@ -141,6 +177,7 @@ Configure these values in `.env`:
 DOCKER_STRIPE_SECRET_KEY=sk_test_xxx
 DOCKER_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
 DOCKER_STRIPE_WEBHOOK_SECRET=whsec_xxx
+DOCKER_STRIPE_CURRENCY=cny
 DOCKER_STRIPE_PAYMENT_METHOD_TYPES=card
 ```
 
@@ -164,7 +201,8 @@ Configure:
 
 ```env
 DOCKER_BREVO_API_KEY=xkeysib_xxx
-DOCKER_EMAIL_FROM=EA Hub <info@your-domain.com>
+DOCKER_BREVO_SENDER_NAME=Open EA Market
+DOCKER_EMAIL_FROM="Open EA Market <info@your-domain.com>"
 ```
 
 Make sure the sender email or domain is verified in Brevo before testing production email delivery.

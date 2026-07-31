@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header";
 import { Providers } from "@/components/providers";
 import { locales, type Locale } from "@/i18n/config";
 import { auth } from "@/lib/auth";
+import { getDefaultSiteDescription } from "@/lib/env";
 import { getLocalizedSiteName, getSiteSettings } from "@/lib/site-settings";
 
 import "../globals.css";
@@ -25,10 +26,11 @@ export async function generateMetadata({
   const { locale } = await params;
   const settings = await getSiteSettings();
   const siteName = getLocalizedSiteName(settings, locale);
+  const description = getDefaultSiteDescription(locale);
 
   return {
-    title: `${siteName} | EA 策略下载平台`,
-    description: `${siteName} - 专业 EA 策略下载平台`,
+    title: siteName,
+    description,
   };
 }
 

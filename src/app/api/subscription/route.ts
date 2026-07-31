@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getAppUrl, getDefaultSiteName } from "@/lib/env";
 import {
-  stripe,
   formatAmountForStripe,
+  getStripe,
+  getStripeCurrency,
   getStripePaymentMethodOptions,
   getStripePaymentMethodTypes,
-  STRIPE_CURRENCY,
 } from "@/lib/stripe";
 import { getVipPlanPrice, isVipPlan } from "@/lib/vip-membership";
 
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     let customerId = user?.stripeCustomerId;
 
     if (!customerId) {
+      const stripe = getStripe();
       const customer = await stripe.customers.create({
         email: session.user.email!,
         name: session.user.name || undefined,
@@ -65,10 +67,14 @@ export async function POST(request: Request) {
 
     const amount = getVipPlanPrice(plan);
     const planName = plan === "MONTHLY" ? "Monthly" : "Yearly";
+    const appUrl = getAppUrl();
+    const siteName = getDefaultSiteName();
+    const stripe = getStripe();
+    const stripeCurrency = getStripeCurrency();
 
     const paymentMethodTypes = getStripePaymentMethodTypes();
 
-    // Stripe only collects this payment. EA Hub manages VIP validity locally.
+    // Stripe only collects this payment. The app manages VIP validity locally.
     const checkoutSession = await stripe.checkout.sessions.create({
       customer: customerId,
       payment_method_types: paymentMethodTypes,
@@ -76,10 +82,10 @@ export async function POST(request: Request) {
       line_items: [
         {
           price_data: {
-            currency: STRIPE_CURRENCY,
+            currency: stripeCurrency,
             product_data: {
-              name: `EA Hub VIP ${planName}`,
-              description: `EA Hub VIP ${planName} access`,
+              name: `${siteName} VIP ${planName}`,
+              description: `${siteName} VIP ${planName} access`,
             },
             unit_amount: formatAmountForStripe(amount),
           },
@@ -87,8 +93,8 @@ export async function POST(request: Request) {
         },
       ],
       mode: "payment",
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/cancel`,
+      success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${appUrl}/checkout/cancel`,
       metadata: {
         checkoutType: "VIP",
         userId: session.user.id,

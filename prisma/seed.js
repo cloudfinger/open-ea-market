@@ -5,10 +5,9 @@ require("dotenv").config();
 
 const prisma = new PrismaClient();
 
-const DEFAULT_ADMIN_EMAIL =
-  process.env.DEFAULT_ADMIN_EMAIL?.trim().toLowerCase() || "admin@open.ea";
-const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD || "Admin123456";
-const DEFAULT_ADMIN_NAME = process.env.DEFAULT_ADMIN_NAME?.trim() || "Admin";
+const DEFAULT_ADMIN_EMAIL = process.env.DEFAULT_ADMIN_EMAIL?.trim().toLowerCase();
+const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD;
+const DEFAULT_ADMIN_NAME = process.env.DEFAULT_ADMIN_NAME?.trim();
 const RESET_PASSWORD = process.env.DEFAULT_ADMIN_RESET_PASSWORD === "true";
 
 function createAffiliateCodeCandidate(length = 8) {
@@ -40,6 +39,13 @@ async function generateUniqueAffiliateCode() {
 }
 
 async function seedDefaultAdmin() {
+  if (!DEFAULT_ADMIN_EMAIL || !DEFAULT_ADMIN_PASSWORD || !DEFAULT_ADMIN_NAME) {
+    console.log(
+      "Default admin skipped: DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD, or DEFAULT_ADMIN_NAME is not set."
+    );
+    return;
+  }
+
   if (DEFAULT_ADMIN_PASSWORD.length < 8) {
     throw new Error("DEFAULT_ADMIN_PASSWORD must be at least 8 characters.");
   }
@@ -146,12 +152,12 @@ async function seedTags() {
 
 async function seedSettings() {
   const settings = [
-    { key: "site_name", value: "EA Hub" },
-    { key: "site_name_en", value: "EA Hub" },
-    { key: "wechat_qrcode_url", value: "" },
-    { key: "vip_monthly_price", value: "250" },
-    { key: "vip_yearly_price", value: "800" },
-  ];
+    { key: "site_name", value: process.env.DEFAULT_SITE_NAME },
+    { key: "site_name_en", value: process.env.DEFAULT_SITE_NAME_EN },
+    { key: "wechat_qrcode_url", value: process.env.DEFAULT_WECHAT_QRCODE_URL },
+    { key: "vip_monthly_price", value: process.env.VIP_MONTHLY_PRICE },
+    { key: "vip_yearly_price", value: process.env.VIP_YEARLY_PRICE },
+  ].filter((setting) => setting.value !== undefined);
 
   for (const setting of settings) {
     await prisma.setting.upsert({

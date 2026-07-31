@@ -1,3 +1,5 @@
+import { getBrevoSenderName, getDefaultSiteName, getEmailFrom, requireEnv } from "./env";
+
 interface SendEmailOptions {
   to: string;
   subject: string;
@@ -16,19 +18,15 @@ function parseEmailAddress(address: string) {
   }
 
   return {
-    name: process.env.BREVO_SENDER_NAME || "EA Hub",
+    name: getBrevoSenderName(),
     email: address,
   };
 }
 
 export async function sendEmail({ to, subject, html, from }: SendEmailOptions) {
-  const apiKey = process.env.BREVO_API_KEY;
+  const apiKey = requireEnv("BREVO_API_KEY");
 
-  if (!apiKey) {
-    throw new Error("BREVO_API_KEY is not set");
-  }
-
-  const fromAddress = from || process.env.EMAIL_FROM || "noreply@localhost";
+  const fromAddress = from || getEmailFrom();
   const sender = parseEmailAddress(fromAddress);
 
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -57,6 +55,7 @@ export async function sendEmail({ to, subject, html, from }: SendEmailOptions) {
 
 export function generatePasswordResetEmail(resetLink: string, locale: string = "zh") {
   const isEnglish = locale === "en";
+  const siteName = getDefaultSiteName();
 
   const subject = isEnglish ? "Reset Your Password" : "重置您的密码";
 
@@ -87,7 +86,7 @@ export function generatePasswordResetEmail(resetLink: string, locale: string = "
           : "此链接将在 15 分钟后过期。如果您没有请求重置密码，请忽略此邮件。"}
       </p>
       <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;">
-      <p style="color: #999; font-size: 12px;">EA Hub</p>
+      <p style="color: #999; font-size: 12px;">${siteName}</p>
     </body>
     </html>
   `;
@@ -97,8 +96,9 @@ export function generatePasswordResetEmail(resetLink: string, locale: string = "
 
 export function generateRegistrationWelcomeEmail(loginLink: string, locale: string = "zh") {
   const isEnglish = locale === "en";
+  const siteName = getDefaultSiteName();
 
-  const subject = isEnglish ? "Welcome to EA Hub!" : "欢迎加入 EA Hub！";
+  const subject = isEnglish ? `Welcome to ${siteName}!` : `欢迎加入 ${siteName}！`;
 
   const html = `
     <!DOCTYPE html>
@@ -109,7 +109,7 @@ export function generateRegistrationWelcomeEmail(loginLink: string, locale: stri
     </head>
     <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
       <h1 style="color: #2563eb; margin-bottom: 24px;">
-        ${isEnglish ? "Welcome to EA Hub!" : "欢迎加入 EA Hub！"}
+        ${isEnglish ? `Welcome to ${siteName}!` : `欢迎加入 ${siteName}！`}
       </h1>
       <p>
         ${isEnglish
@@ -118,7 +118,7 @@ export function generateRegistrationWelcomeEmail(loginLink: string, locale: stri
       </p>
       <div style="text-align: center; margin: 32px 0;">
         <a href="${loginLink}" style="background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">
-          ${isEnglish ? "Login to EA Hub" : "登录 EA Hub"}
+          ${isEnglish ? `Login to ${siteName}` : `登录 ${siteName}`}
         </a>
       </div>
       <p style="color: #666; font-size: 14px;">
@@ -127,7 +127,7 @@ export function generateRegistrationWelcomeEmail(loginLink: string, locale: stri
           : "如果这不是你本人创建的账户，可以忽略此邮件。"}
       </p>
       <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;">
-      <p style="color: #999; font-size: 12px;">EA Hub</p>
+      <p style="color: #999; font-size: 12px;">${siteName}</p>
     </body>
     </html>
   `;
@@ -141,6 +141,7 @@ export function generatePurchaseSuccessEmail(
   locale: string = "zh"
 ) {
   const isEnglish = locale === "en";
+  const siteName = getDefaultSiteName();
 
   const subject = isEnglish ? "Purchase Successful!" : "购买成功！";
 
@@ -171,7 +172,7 @@ export function generatePurchaseSuccessEmail(
           : "您可以从会员中心无限次下载此商品。"}
       </p>
       <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;">
-      <p style="color: #999; font-size: 12px;">EA Hub</p>
+      <p style="color: #999; font-size: 12px;">${siteName}</p>
     </body>
     </html>
   `;
@@ -181,6 +182,7 @@ export function generatePurchaseSuccessEmail(
 
 export function generateVipWelcomeEmail(locale: string = "zh") {
   const isEnglish = locale === "en";
+  const siteName = getDefaultSiteName();
 
   const subject = isEnglish ? "Welcome to VIP!" : "欢迎成为 VIP！";
 
@@ -213,7 +215,7 @@ export function generateVipWelcomeEmail(locale: string = "zh") {
       </ul>
       <p>${isEnglish ? "Enjoy your VIP benefits!" : "尽情享受您的 VIP 权益吧！"}</p>
       <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;">
-      <p style="color: #999; font-size: 12px;">EA Hub</p>
+      <p style="color: #999; font-size: 12px;">${siteName}</p>
     </body>
     </html>
   `;

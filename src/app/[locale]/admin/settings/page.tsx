@@ -22,8 +22,8 @@ export default function AdminSettingsPage() {
   // Settings state
   const [siteName, setSiteName] = useState("");
   const [siteNameEn, setSiteNameEn] = useState("");
-  const [vipMonthlyPrice, setVipMonthlyPrice] = useState("250");
-  const [vipYearlyPrice, setVipYearlyPrice] = useState("800");
+  const [vipMonthlyPrice, setVipMonthlyPrice] = useState("");
+  const [vipYearlyPrice, setVipYearlyPrice] = useState("");
   const [wechatQrcodeUrl, setWechatQrcodeUrl] = useState("");
   const [qrCodeFile, setQrCodeFile] = useState<File | null>(null);
   const [termsContentZh, setTermsContentZh] = useState("");
@@ -39,8 +39,8 @@ export default function AdminSettingsPage() {
         const data = await res.json();
         setSiteName(data.site_name || "");
         setSiteNameEn(data.site_name_en || "");
-        setVipMonthlyPrice(data.vip_monthly_price || "250");
-        setVipYearlyPrice(data.vip_yearly_price || "800");
+        setVipMonthlyPrice(data.vip_monthly_price || "");
+        setVipYearlyPrice(data.vip_yearly_price || "");
         setWechatQrcodeUrl(data.wechat_qrcode_url || "");
         setTermsContentZh(data.terms_content_zh || "");
         setTermsContentEn(data.terms_content_en || "");
@@ -240,7 +240,7 @@ export default function AdminSettingsPage() {
                 id="siteNameEn"
                 value={siteNameEn}
                 onChange={(e) => setSiteNameEn(e.target.value)}
-                placeholder="EA Hub"
+                placeholder={t("common.siteName")}
               />
             </div>
           </div>

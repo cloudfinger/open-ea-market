@@ -22,6 +22,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { formatPrice } from "@/lib/utils";
+import { getVipPlanPrice } from "@/lib/vip-membership";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +37,10 @@ export default async function VipPage() {
   });
 
   const isVip = session?.user?.role === "VIP";
-  const currency = "\u00a5";
   const loginHref = `/${locale}/auth/login?callbackUrl=/${locale}/vip`;
+  const monthlyPrice = getVipPlanPrice("MONTHLY");
+  const yearlyPrice = getVipPlanPrice("YEARLY");
+  const yearlySavings = monthlyPrice * 12 - yearlyPrice;
 
   const benefits = [
     {
@@ -64,7 +68,7 @@ export default async function VipPage() {
     {
       id: "MONTHLY",
       title: t("vip.monthly"),
-      price: "250",
+      price: formatPrice(monthlyPrice),
       interval: t("vip.perMonth"),
       badge: null,
       featured: false,
@@ -72,9 +76,9 @@ export default async function VipPage() {
     {
       id: "YEARLY",
       title: t("vip.yearly"),
-      price: "800",
+      price: formatPrice(yearlyPrice),
       interval: t("vip.perYear"),
-      badge: `${t("vip.save")} ${currency}1,200`,
+      badge: `${t("vip.save")} ${formatPrice(yearlySavings)}`,
       featured: true,
     },
   ];
@@ -134,7 +138,6 @@ export default async function VipPage() {
               <CardDescription>
                 <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
                   <span className="text-5xl font-bold leading-none text-foreground">
-                    {currency}
                     {plan.price}
                   </span>
                   <span className="pb-1 text-base text-muted-foreground">{plan.interval}</span>

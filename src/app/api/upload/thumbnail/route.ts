@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { uploadFile, ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/lib/upload";
+import { uploadFile, ALLOWED_IMAGE_TYPES, getMaxImageSize } from "@/lib/upload";
 
 export async function POST(request: Request) {
   try {
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await uploadFile(file, "thumbnails", ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE);
+    const result = await uploadFile(file, "thumbnails", ALLOWED_IMAGE_TYPES, getMaxImageSize());
 
     return NextResponse.json({
       filePath: result.filePath,

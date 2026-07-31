@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { buildReferralUrl, generateUniqueAffiliateCode } from "@/lib/affiliates";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getAppUrl } from "@/lib/env";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -92,8 +93,7 @@ export default async function AffiliatesPage() {
   `;
   const referralReceived = referralReceivedRows[0] ?? null;
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const referralUrl = buildReferralUrl(appUrl, locale, user.affiliateCode);
+  const referralUrl = buildReferralUrl(getAppUrl(), locale, user.affiliateCode);
 
   return (
     <div className="space-y-6">

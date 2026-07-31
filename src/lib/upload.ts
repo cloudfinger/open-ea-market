@@ -2,27 +2,25 @@ import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
 
-const DEFAULT_UPLOAD_DIR = path.join(process.cwd(), "uploads");
+import { requireEnv, requirePositiveNumberEnv } from "@/lib/env";
 
 export function getUploadDir() {
-  return process.env.UPLOAD_DIR
-    ? path.resolve(process.env.UPLOAD_DIR)
-    : DEFAULT_UPLOAD_DIR;
+  return path.resolve(/* turbopackIgnore: true */ requireEnv("UPLOAD_DIR"));
 }
 
 function getUploadSearchDirs() {
   const dirs = [
     getUploadDir(),
-    path.join(process.cwd(), ".next", "standalone", "uploads"),
-    path.resolve(process.cwd(), "..", "uploads"),
+    path.join(/* turbopackIgnore: true */ process.cwd(), ".next", "standalone", "uploads"),
+    path.resolve(/* turbopackIgnore: true */ process.cwd(), "..", "uploads"),
   ];
 
-  return [...new Set(dirs.map((dir) => path.resolve(dir)))];
+  return [...new Set(dirs.map((dir) => path.resolve(/* turbopackIgnore: true */ dir)))];
 }
 
 function resolveSafeUploadPath(uploadDir: string, filePath: string) {
-  const resolvedUploadDir = path.resolve(uploadDir);
-  const resolvedPath = path.resolve(resolvedUploadDir, filePath);
+  const resolvedUploadDir = path.resolve(/* turbopackIgnore: true */ uploadDir);
+  const resolvedPath = path.resolve(/* turbopackIgnore: true */ resolvedUploadDir, filePath);
 
   if (
     resolvedPath !== resolvedUploadDir &&
@@ -53,7 +51,7 @@ export async function resolveExistingUploadPath(filePath: string) {
 }
 
 export async function ensureUploadDir(subDir: string) {
-  const dir = path.join(getUploadDir(), subDir);
+  const dir = path.join(/* turbopackIgnore: true */ getUploadDir(), subDir);
   await fs.mkdir(dir, { recursive: true });
   return dir;
 }
@@ -84,7 +82,7 @@ export async function uploadFile(
   // Convert file to buffer and write
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
-  const filePath = path.join(uploadDir, uniqueName);
+  const filePath = path.join(/* turbopackIgnore: true */ uploadDir, uniqueName);
 
   await fs.writeFile(filePath, buffer);
 
@@ -106,5 +104,11 @@ export async function deleteFile(filePath: string): Promise<void> {
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 export const ALLOWED_ZIP_TYPES = ["application/zip", "application/x-zip-compressed"];
-export const MAX_IMAGE_SIZE = 2 * 1024 * 1024; // 2MB
-export const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+
+export function getMaxImageSize() {
+  return requirePositiveNumberEnv("MAX_IMAGE_SIZE_MB") * 1024 * 1024;
+}
+
+export function getMaxProductFileSize() {
+  return requirePositiveNumberEnv("MAX_PRODUCT_FILE_SIZE_MB") * 1024 * 1024;
+}

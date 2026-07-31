@@ -4,12 +4,13 @@ import { db } from "@/lib/db";
 import { loginRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/utils";
 import { sendEmail, generatePasswordResetEmail } from "@/lib/email";
+import { getAppUrl, requirePositiveNumberEnv } from "@/lib/env";
 
 export async function POST(request: Request) {
   try {
     // Rate limiting
     const ip = getClientIp(request);
-    const rateLimitResult = loginRateLimit.check(5, ip);
+    const rateLimitResult = loginRateLimit.check(ip);
     
     if (!rateLimitResult.success) {
       return NextResponse.json(
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
 
     // Generate reset token
     const token = crypto.randomUUID();
-    const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+    const expiresAt = new Date(Date.now() + requirePositiveNumberEnv("PASSWORD_RESET_TOKEN_TTL_MS"));
 
     // Delete old tokens for this user
     await db.passwordReset.deleteMany({
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
     });
 
     // Send email with reset link
-    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL}/${normalizedLocale}/auth/reset-password?token=${token}`;
+    const resetLink = `${getAppUrl()}/${normalizedLocale}/auth/reset-password?token=${token}`;
     const { subject, html } = generatePasswordResetEmail(resetLink, normalizedLocale);
 
     try {

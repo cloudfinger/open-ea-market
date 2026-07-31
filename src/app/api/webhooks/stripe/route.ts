@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { db } from "@/lib/db";
 import { sendEmail, generatePurchaseSuccessEmail } from "@/lib/email";
+import { getAppUrl, requireEnv } from "@/lib/env";
 import {
   calculateVipPeriod,
   isVipPlan,
@@ -23,10 +24,11 @@ export async function POST(request: Request) {
     let event: Stripe.Event;
 
     try {
+      const stripe = getStripe();
       event = stripe.webhooks.constructEvent(
         body,
         signature,
-        process.env.STRIPE_WEBHOOK_SECRET!
+        requireEnv("STRIPE_WEBHOOK_SECRET")
       );
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown signature error";
@@ -92,7 +94,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 
   if (product && user) {
     // Send purchase success email
-    const downloadLink = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/downloads`;
+    const downloadLink = `${getAppUrl()}/dashboard/downloads`;
     const { subject, html } = generatePurchaseSuccessEmail(product.name, downloadLink);
 
     try {

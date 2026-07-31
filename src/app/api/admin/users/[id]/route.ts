@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getVipPlanDurationDays } from "@/lib/vip-membership";
 
 export async function PUT(
   request: Request,
@@ -35,7 +36,9 @@ export async function PUT(
       updateData.role = role;
       // Set VIP expiry if changing to VIP
       if (role === "VIP" && existingUser.role !== "VIP") {
-        updateData.vipExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days from now
+        updateData.vipExpiresAt = new Date(
+          Date.now() + getVipPlanDurationDays("MONTHLY") * 24 * 60 * 60 * 1000
+        );
       }
       // Clear VIP expiry if changing from VIP
       if (role !== "VIP" && existingUser.role === "VIP") {

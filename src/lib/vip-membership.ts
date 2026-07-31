@@ -2,14 +2,15 @@ export type VipPlan = "MONTHLY" | "YEARLY";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
-const VIP_PLAN_PRICE: Record<VipPlan, number> = {
-  MONTHLY: 250,
-  YEARLY: 800,
-};
-
-const VIP_PLAN_DAYS: Record<VipPlan, number> = {
-  MONTHLY: 30,
-  YEARLY: 365,
+const VIP_PLAN_ENV: Record<VipPlan, { price: string; days: string }> = {
+  MONTHLY: {
+    price: "VIP_MONTHLY_PRICE",
+    days: "VIP_MONTHLY_DAYS",
+  },
+  YEARLY: {
+    price: "VIP_YEARLY_PRICE",
+    days: "VIP_YEARLY_DAYS",
+  },
 };
 
 export function isVipPlan(plan: unknown): plan is VipPlan {
@@ -17,7 +18,11 @@ export function isVipPlan(plan: unknown): plan is VipPlan {
 }
 
 export function getVipPlanPrice(plan: VipPlan): number {
-  return VIP_PLAN_PRICE[plan];
+  return getNumberEnv(VIP_PLAN_ENV[plan].price);
+}
+
+export function getVipPlanDurationDays(plan: VipPlan): number {
+  return getNumberEnv(VIP_PLAN_ENV[plan].days);
 }
 
 export function calculateVipPeriod(
@@ -31,11 +36,22 @@ export function calculateVipPeriod(
       : new Date(paidAt);
 
   const currentPeriodEnd = new Date(
-    currentPeriodStart.getTime() + VIP_PLAN_DAYS[plan] * DAY_IN_MS
+    currentPeriodStart.getTime() + getVipPlanDurationDays(plan) * DAY_IN_MS
   );
 
   return {
     currentPeriodStart,
     currentPeriodEnd,
   };
+}
+
+function getNumberEnv(name: string) {
+  const value = process.env[name];
+  const parsed = Number(value);
+
+  if (!value || !Number.isFinite(parsed) || parsed <= 0) {
+    throw new Error(`${name} must be a positive number`);
+  }
+
+  return parsed;
 }

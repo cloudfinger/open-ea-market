@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   try {
     // Rate limiting
     const ip = getClientIp(request);
-    const rateLimitResult = downloadRateLimit.check(10, ip);
+    const rateLimitResult = downloadRateLimit.check(ip);
 
     if (!rateLimitResult.success) {
       return NextResponse.json(
