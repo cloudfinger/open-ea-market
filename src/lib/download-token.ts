@@ -1,12 +1,21 @@
 import crypto from "crypto";
 
-const SECRET = process.env.DOWNLOAD_SECRET || "default-download-secret";
+function getDownloadSecret() {
+  const secret = process.env.DOWNLOAD_SECRET;
+
+  if (!secret) {
+    throw new Error("DOWNLOAD_SECRET is not set");
+  }
+
+  return secret;
+}
 
 export function generateDownloadToken(userId: string, productId: string): string {
   const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
   const payload = `${userId}:${productId}:${expiresAt}`;
+  const secret = getDownloadSecret();
   const signature = crypto
-    .createHmac("sha256", SECRET)
+    .createHmac("sha256", secret)
     .update(payload)
     .digest("hex");
 
@@ -34,8 +43,9 @@ export function verifyDownloadToken(
 
     // Verify signature
     const payload = `${tokenUserId}:${tokenProductId}:${expiresAt}`;
+    const secret = getDownloadSecret();
     const expectedSignature = crypto
-      .createHmac("sha256", SECRET)
+      .createHmac("sha256", secret)
       .update(payload)
       .digest("hex");
 
