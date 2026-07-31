@@ -1,5 +1,7 @@
 # Open EA Market
 
+**English** | [简体中文](docs/README.zh-CN.md)
+
 Open EA Market is an open-source marketplace and membership platform for selling EA strategies, trading robots, indicators, and downloadable trading files.
 
 It is designed as a self-hosted, Docker-friendly alternative for creators who want to run their own EA store, manage VIP access, accept payments, send account emails, and control their customer data.
