@@ -12,10 +12,6 @@ It is designed as a self-hosted, Docker-friendly alternative for creators who wa
 
 ![Open EA Market desktop UI](docs/assets/open-ea-market-desktop.png)
 
-### Mobile UI
-
-![Open EA Market mobile UI](docs/assets/open-ea-market-mobile.png)
-
 ## What You Get
 
 - Public storefront for EA products and strategy downloads

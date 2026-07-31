@@ -16,10 +16,6 @@ Open EA Market 是一个开源 EA 策略商城和会员系统，适合任何希�
 
 ![Open EA Market 桌面端界面](assets/open-ea-market-desktop.png)
 
-### Mobile UI
-
-![Open EA Market 移动端界面](assets/open-ea-market-mobile.png)
-
 ## 主要功能
 
 - EA 产品与策略下载商城首页
