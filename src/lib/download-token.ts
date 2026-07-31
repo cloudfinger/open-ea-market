@@ -1,0 +1,46 @@
+import crypto from "crypto";
+
+const SECRET = process.env.DOWNLOAD_SECRET || "default-download-secret";
+
+export function generateDownloadToken(userId: string, productId: string): string {
+  const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
+  const payload = `${userId}:${productId}:${expiresAt}`;
+  const signature = crypto
+    .createHmac("sha256", SECRET)
+    .update(payload)
+    .digest("hex");
+
+  return Buffer.from(`${payload}:${signature}`).toString("base64url");
+}
+
+export function verifyDownloadToken(
+  token: string,
+  userId: string,
+  productId: string
+): boolean {
+  try {
+    const decoded = Buffer.from(token, "base64url").toString();
+    const parts = decoded.split(":");
+
+    if (parts.length !== 4) return false;
+
+    const [tokenUserId, tokenProductId, expiresAt, signature] = parts;
+
+    // Verify user and product
+    if (tokenUserId !== userId || tokenProductId !== productId) return false;
+
+    // Verify expiration
+    if (Date.now() > parseInt(expiresAt)) return false;
+
+    // Verify signature
+    const payload = `${tokenUserId}:${tokenProductId}:${expiresAt}`;
+    const expectedSignature = crypto
+      .createHmac("sha256", SECRET)
+      .update(payload)
+      .digest("hex");
+
+    return signature === expectedSignature;
+  } catch {
+    return false;
+  }
+}

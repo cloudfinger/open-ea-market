@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========== User System ==========
+
+model User {
+  id               String         @id @default(uuid())
+  email            String         @unique
+  name             String
+  passwordHash     String
+  role             Role           @default(NORMAL)
+  vipExpiresAt     DateTime?
+  stripeCustomerId String?
+  affiliateCode    String?        @unique
+  orders           Order[]
+  downloads        Download[]
+  subscriptions    Subscription[]
+  passwordResets   PasswordReset[]
+  referralsMade    Referral[]     @relation("ReferralReferrer")
+  referralReceived Referral?      @relation("ReferralReferred")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([email])
+  @@index([role])
+  @@index([affiliateCode])
+}
+
+enum Role {
+  NORMAL
+  VIP
+  STAFF
+  ADMIN
+}
+
+model PasswordReset {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([userId])
+}
+
+model Referral {
+  id         String   @id @default(uuid())
+  referrerId String
+  referredId String   @unique
+  code       String
+  createdAt  DateTime @default(now())
+  referrer   User     @relation("ReferralReferrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referred   User     @relation("ReferralReferred", fields: [referredId], references: [id], onDelete: Cascade)
+
+  @@index([referrerId])
+  @@index([code])
+}
+
+// ========== Product System ==========
+
+model Product {
+  id            String   @id @default(uuid())
+  slug          String?  @unique
+  name          String
+  nameEn        String?
+  description   String   @db.Text
+  descriptionEn String?  @db.Text
+  price         Decimal  @db.Decimal(10, 2)
+  isFree        Boolean  @default(false)
+  isVipFree     Boolean  @default(false)
+  filePath      String
+  fileVersion   Int      @default(1)
+  thumbnailUrl  String?
+  categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id])
+  tags          ProductTag[]
+  downloadCount Int      @default(0)
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders    Order[]
+  downloads Download[]
+
+  @@index([categoryId])
+  @@index([isActive])
+  @@index([isFree])
+  @@index([slug])
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String
+  nameEn      String?
+  slug        String    @unique
+  sortOrder   Int       @default(0)
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Tag {
+  id        String    @id @default(uuid())
+  name      String
+  nameEn    String?
+  slug      String    @unique
+  color     String?
+  sortOrder Int       @default(0)
+  products  ProductTag[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([slug])
+}
+
+model ProductTag {
+  id        String  @id @default(uuid())
+  productId String
+  tagId     String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, tagId])
+  @@index([productId])
+  @@index([tagId])
+}
+
+// ========== Payment System ==========
+
+model Order {
+  id                    String      @id @default(uuid())
+  userId                String
+  productId             String
+  amount                Decimal     @db.Decimal(10, 2)
+  currency              String      @default("cny")
+  stripePaymentIntentId String?     @unique
+  status                OrderStatus @default(PENDING)
+  createdAt             DateTime    @default(now())
+  user                  User        @relation(fields: [userId], references: [id])
+  product               Product     @relation(fields: [productId], references: [id])
+  downloads             Download[]
+
+  @@index([userId])
+  @@index([productId])
+  @@index([status])
+}
+
+enum OrderStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model Subscription {
+  id                   String    @id @default(uuid())
+  userId               String
+  stripeSubscriptionId String    @unique
+  plan                 Plan
+  status               SubStatus @default(ACTIVE)
+  cancelAtPeriodEnd    Boolean   @default(false)
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  createdAt            DateTime  @default(now())
+  user                 User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum Plan {
+  MONTHLY
+  YEARLY
+}
+
+enum SubStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+  PAST_DUE
+}
+
+// ========== Download System ==========
+
+model Download {
+  id           String   @id @default(uuid())
+  userId       String
+  productId    String
+  orderId      String?
+  fileVersion  Int      @default(1)
+  downloadedAt DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id])
+  product      Product  @relation(fields: [productId], references: [id])
+  order        Order?   @relation(fields: [orderId], references: [id])
+
+  @@index([userId])
+  @@index([productId])
+}
+
+// ========== System Settings ==========
+
+model Setting {
+  id    String @id @default(uuid())
+  key   String @unique
+  value String @db.Text
+
+  @@index([key])
+}
