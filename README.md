@@ -4,6 +4,8 @@ Open EA Market is an open-source EA marketplace and membership platform for sell
 
 It is designed as a self-hosted alternative for creators who want to sell Expert Advisors, manage VIP access, publish downloadable strategy files, and accept payments without building a marketplace from scratch.
 
+![Open EA Market storefront](docs/assets/open-ea-market-home.png)
+
 ## Features
 
 - Bilingual storefront for Simplified Chinese and English
