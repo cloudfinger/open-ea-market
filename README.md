@@ -1,24 +1,26 @@
 # Open EA Market
 
-Open EA Market is an open-source EA marketplace and membership platform for selling trading robots, indicators, and strategy downloads.
+Open EA Market is an open-source marketplace and membership platform for selling EA strategies, trading robots, indicators, and downloadable trading files.
 
-It is designed as a self-hosted alternative for creators who want to sell Expert Advisors, manage VIP access, publish downloadable strategy files, and accept payments without building a marketplace from scratch.
+It is designed as a self-hosted, Docker-friendly alternative for creators who want to run their own EA store, manage VIP access, accept payments, send account emails, and control their customer data.
 
 ![Open EA Market storefront](docs/assets/open-ea-market-home.png)
 
-## Features
+## What You Get
 
-- Bilingual storefront for Simplified Chinese and English
-- Product catalogue with categories, tags, thumbnails, and downloadable ZIP files
-- Public product listing and product detail pages
-- Member accounts, dashboard, profile settings, password reset, and email notifications
-- Admin panel for products, categories, tags, users, orders, downloads, VIP members, and site settings
-- VIP membership with manual renewal periods
+- Public storefront for EA products and strategy downloads
+- Product catalogue with categories, tags, thumbnails, pricing, and files
+- Product detail pages with SEO-friendly slugs
+- Member registration, login, dashboard, profile, password reset, and downloads
+- Admin panel for products, categories, tags, users, orders, downloads, VIP members, CMS pages, and settings
+- VIP membership management with manual renewal periods
 - Affiliate/referral codes and referral tracking
 - CMS-managed Terms of Service and Privacy Policy pages
-- Stripe Checkout integration for card, WeChat Pay, and other enabled payment methods
+- Stripe Checkout integration for paid products and VIP payments
+- Stripe payment method support for card, WeChat Pay, and other enabled Stripe methods
+- Brevo email integration for password reset and welcome emails
 - PostgreSQL database with Prisma ORM
-- Standalone Next.js deployment support
+- Docker Compose one-command deployment
 
 ## Tech Stack
 
@@ -28,131 +30,116 @@ It is designed as a self-hosted alternative for creators who want to sell Expert
 - PostgreSQL
 - NextAuth
 - Stripe Checkout
+- Brevo email
 - Tailwind CSS
 - shadcn/ui-style components
 
-## Getting Started
+## Docker One-click Deployment
 
-### One-command Docker setup
+This is the recommended way to run Open EA Market. Docker Compose starts the web app and PostgreSQL together.
 
-The easiest way to run the full app, including PostgreSQL, is Docker Compose:
+### 1. Copy the Docker environment template
+
+```bash
+cp .env.docker.example .env
+```
+
+Edit `.env` and set your domain, secrets, admin account, Stripe keys, and Brevo key.
+
+For a local test, the defaults are enough:
 
 ```bash
 docker compose up --build
 ```
 
-Open `http://localhost:3000/zh` in your browser.
+Open:
 
-Docker Compose will:
+```text
+http://localhost:3000/zh
+```
+
+For production, run it in the background:
+
+```bash
+docker compose up --build -d
+```
+
+Docker Compose will automatically:
 
 - start PostgreSQL
 - build the Next.js standalone server
 - wait for the database
 - run `prisma db push`
-- create the default admin account from environment variables
-- start the web app on port `3000`
-- keep uploads in a Docker volume
+- create the default admin account from `.env`
+- start the website on port `3000`
+- store uploaded product files in a Docker volume
 
-For custom settings, copy the Docker env template:
+## Required `.env` Values For Docker
 
-```bash
-cp .env.docker.example .env.docker
-```
-
-Then edit `.env.docker` and restart:
-
-```bash
-docker compose --env-file .env.docker up --build -d
-```
-
-For a production domain, set at least:
+At minimum, review these values before public deployment:
 
 ```env
+DOCKER_APP_PORT=3000
+
+DOCKER_POSTGRES_PASSWORD=change-this-postgres-password
+DOCKER_DATABASE_URL=postgresql://open_ea_market:change-this-postgres-password@db:5432/open_ea_market
+
 DOCKER_NEXTAUTH_URL=https://your-domain.com
 DOCKER_NEXT_PUBLIC_APP_URL=https://your-domain.com
-DOCKER_NEXTAUTH_SECRET=replace-with-a-long-random-secret
-DOCKER_DOWNLOAD_SECRET=replace-with-a-long-random-secret
-DOCKER_POSTGRES_PASSWORD=replace-with-a-strong-password
-DOCKER_DATABASE_URL=postgresql://open_ea_market:replace-with-a-strong-password@db:5432/open_ea_market
-DOCKER_DEFAULT_ADMIN_EMAIL=admin@your-domain.com
-DOCKER_DEFAULT_ADMIN_PASSWORD=replace-with-a-strong-admin-password
+DOCKER_NEXTAUTH_SECRET=change-this-nextauth-secret-minimum-32-characters
+DOCKER_DOWNLOAD_SECRET=change-this-download-secret-minimum-32-characters
+
+DOCKER_DEFAULT_ADMIN_EMAIL=admin@open.ea
+DOCKER_DEFAULT_ADMIN_PASSWORD=Admin123456
+DOCKER_DEFAULT_ADMIN_RESET_PASSWORD=false
+
+DOCKER_STRIPE_SECRET_KEY=sk_live_or_test_xxx
+DOCKER_STRIPE_PUBLISHABLE_KEY=pk_live_or_test_xxx
+DOCKER_STRIPE_WEBHOOK_SECRET=whsec_xxx
+DOCKER_STRIPE_PAYMENT_METHOD_TYPES=card
+
+DOCKER_BREVO_API_KEY=xkeysib_xxx
+DOCKER_EMAIL_FROM=noreply@example.com
 ```
 
-If you want to expose a different host port:
+For WeChat Pay through Stripe, enable WeChat Pay in your Stripe Dashboard first, then set:
 
 ```env
-DOCKER_APP_PORT=8080
-DOCKER_NEXTAUTH_URL=http://localhost:8080
-DOCKER_NEXT_PUBLIC_APP_URL=http://localhost:8080
+DOCKER_STRIPE_PAYMENT_METHOD_TYPES=wechat_pay,card
 ```
 
-### Manual local setup
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Create your environment file:
-
-```bash
-cp .env.example .env
-```
-
-Update `.env` with your PostgreSQL, NextAuth, Stripe, email, and security values.
-
-Generate Prisma client and sync the database:
-
-```bash
-npx prisma generate
-npx prisma db push
-```
-
-Create the default admin account from `.env`:
-
-```bash
-npm run setup:admin
-```
-
-Run the development server:
-
-```bash
-npm run dev
-```
-
-Open `http://localhost:3000/zh` in your browser.
+The app includes Stripe and Brevo integrations out of the box. You do not need to buy extra plugins from this project. Stripe and Brevo may still have their own account rules, fees, regions, and sending limits.
 
 ## Default Admin
 
-The first admin user can be created from environment variables:
+The sample default admin login is:
 
-```env
-DEFAULT_ADMIN_EMAIL=admin@open.ea
-DEFAULT_ADMIN_PASSWORD=Admin123456
-DEFAULT_ADMIN_NAME=Admin
-DEFAULT_ADMIN_RESET_PASSWORD=false
+```text
+Email: admin@open.ea
+Password: Admin123456
 ```
 
-Docker maps the same values from `DOCKER_DEFAULT_ADMIN_*`.
+The default password is only used when the admin user is first created.
 
-The sample default login is `admin@open.ea` / `Admin123456`. If the admin user already exists, the setup script keeps the current password, so a password changed inside the website will not be overwritten on restart. Set `DEFAULT_ADMIN_RESET_PASSWORD=true` only when you intentionally want to reset it from the environment.
-
-## Stripe
-
-The app uses Stripe Checkout. Configure these values in `.env`:
+If you change the admin password inside the website, Docker restart or redeploy will not overwrite it as long as:
 
 ```env
-STRIPE_SECRET_KEY=sk_test_xxx
-STRIPE_PUBLISHABLE_KEY=pk_test_xxx
-STRIPE_WEBHOOK_SECRET=whsec_xxx
-STRIPE_PAYMENT_METHOD_TYPES=card
+DOCKER_DEFAULT_ADMIN_RESET_PASSWORD=false
 ```
 
-For WeChat Pay, enable it in Stripe Dashboard first, then use:
+Set it to `true` only when you intentionally want to reset the admin password from `.env`.
+
+## Stripe Setup
+
+The app uses Stripe Checkout.
+
+Configure these values in `.env`:
 
 ```env
-STRIPE_PAYMENT_METHOD_TYPES=wechat_pay,card
+DOCKER_STRIPE_SECRET_KEY=sk_test_xxx
+DOCKER_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
+DOCKER_STRIPE_WEBHOOK_SECRET=whsec_xxx
+DOCKER_STRIPE_PAYMENT_METHOD_TYPES=card
 ```
 
 Webhook endpoint:
@@ -167,9 +154,76 @@ Required event:
 checkout.session.completed
 ```
 
-## Deployment Notes
+## Brevo Email Setup
 
-This project uses Next.js standalone output. The Docker image already copies the required standalone runtime, static assets, and public files.
+Brevo is used for password reset and account emails.
+
+Configure:
+
+```env
+DOCKER_BREVO_API_KEY=xkeysib_xxx
+DOCKER_EMAIL_FROM=EA Hub <info@your-domain.com>
+```
+
+Make sure the sender email or domain is verified in Brevo before testing production email delivery.
+
+## Docker Operations
+
+View logs:
+
+```bash
+docker compose logs -f web
+```
+
+Restart:
+
+```bash
+docker compose restart web
+```
+
+Stop:
+
+```bash
+docker compose down
+```
+
+Update after pulling new code:
+
+```bash
+git pull
+docker compose up --build -d
+```
+
+Backup the Docker PostgreSQL database:
+
+```bash
+docker compose exec db pg_dump -U open_ea_market open_ea_market > open-ea-market-backup.sql
+```
+
+Uploaded product files are stored in the `uploads_data` Docker volume.
+
+## Manual Local Development
+
+Use this path only if you want to run without Docker.
+
+```bash
+cp .env.example .env
+npm install
+npx prisma generate
+npx prisma db push
+npm run setup:admin
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:3000/zh
+```
+
+## Manual Production Notes
+
+This project uses Next.js standalone output. The Docker image already handles this for you.
 
 If you deploy manually without Docker, copy static assets and public files into the standalone runtime after building:
 
@@ -185,40 +239,6 @@ node .next/standalone/server.js
 
 For uploaded files, set `UPLOAD_DIR` to a persistent directory on your server.
 
-### Docker operations
-
-Start in the background:
-
-```bash
-docker compose up --build -d
-```
-
-View logs:
-
-```bash
-docker compose logs -f web
-```
-
-Stop services:
-
-```bash
-docker compose down
-```
-
-Update after pulling new code:
-
-```bash
-docker compose up --build -d
-```
-
-Backup the Docker PostgreSQL database:
-
-```bash
-docker compose exec db pg_dump -U open_ea_market open_ea_market > open-ea-market-backup.sql
-```
-
-Uploaded product files are stored in the `uploads_data` Docker volume.
-
 ## Repository Safety
 
 Do not commit:
@@ -229,7 +249,7 @@ Do not commit:
 - `node_modules/`
 - local database/runtime folders
 
-Use `.env.example` as the public template.
+Use `.env.docker.example` as the Docker deployment template and `.env.example` as the manual development template.
 
 ## License
 
