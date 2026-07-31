@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DOCKER_POSTGRES_DB:-open_ea_market}
+      POSTGRES_USER: ${DOCKER_POSTGRES_USER:-open_ea_market}
+      POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD:-open_ea_market_password}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build:
+      context: .
+    image: open-ea-market:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql://open_ea_market:open_ea_market_password@db:5432/open_ea_market}
+      NEXTAUTH_URL: ${DOCKER_NEXTAUTH_URL:-http://localhost:3000}
+      NEXTAUTH_SECRET: ${DOCKER_NEXTAUTH_SECRET:-change-this-docker-nextauth-secret-before-production}
+      NEXT_PUBLIC_APP_URL: ${DOCKER_NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      UPLOAD_DIR: /app/uploads
+      DOWNLOAD_SECRET: ${DOCKER_DOWNLOAD_SECRET:-change-this-docker-download-secret-before-production}
+      STRIPE_SECRET_KEY: ${DOCKER_STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${DOCKER_STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${DOCKER_STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PAYMENT_METHOD_TYPES: ${DOCKER_STRIPE_PAYMENT_METHOD_TYPES:-card}
+      BREVO_API_KEY: ${DOCKER_BREVO_API_KEY:-}
+      EMAIL_FROM: ${DOCKER_EMAIL_FROM:-noreply@example.com}
+      RUN_PRISMA_PUSH: ${DOCKER_RUN_PRISMA_PUSH:-true}
+      DB_WAIT_TIMEOUT_MS: ${DOCKER_DB_WAIT_TIMEOUT_MS:-60000}
+    ports:
+      - "${DOCKER_APP_PORT:-3000}:3000"
+    volumes:
+      - uploads_data:/app/uploads
+
+volumes:
+  postgres_data:
+  uploads_data:

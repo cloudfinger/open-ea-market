@@ -1,0 +1,38 @@
+# dependencies
+node_modules
+.pnp
+.yarn
+
+# build output
+.next
+out
+build
+coverage
+
+# local runtime data
+uploads
+logs
+.local
+.tmp
+
+# git/editor
+.git
+.gitignore
+.vscode
+.idea
+*.swp
+
+# env/secrets
+.env
+.env.*
+!.env.example
+!.env.docker.example
+*.pem
+
+# misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.log
+*.tsbuildinfo

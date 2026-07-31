@@ -31,6 +31,58 @@ It is designed as a self-hosted alternative for creators who want to sell Expert
 
 ## Getting Started
 
+### One-command Docker setup
+
+The easiest way to run the full app, including PostgreSQL, is Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:3000/zh` in your browser.
+
+Docker Compose will:
+
+- start PostgreSQL
+- build the Next.js standalone server
+- wait for the database
+- run `prisma db push`
+- start the web app on port `3000`
+- keep uploads in a Docker volume
+
+For custom settings, copy the Docker env template:
+
+```bash
+cp .env.docker.example .env.docker
+```
+
+Then edit `.env.docker` and restart:
+
+```bash
+docker compose --env-file .env.docker up --build -d
+```
+
+For a production domain, set at least:
+
+```env
+DOCKER_NEXTAUTH_URL=https://your-domain.com
+DOCKER_NEXT_PUBLIC_APP_URL=https://your-domain.com
+DOCKER_NEXTAUTH_SECRET=replace-with-a-long-random-secret
+DOCKER_DOWNLOAD_SECRET=replace-with-a-long-random-secret
+DOCKER_POSTGRES_PASSWORD=replace-with-a-strong-password
+DOCKER_DATABASE_URL=postgresql://open_ea_market:replace-with-a-strong-password@db:5432/open_ea_market
+```
+
+If you want to expose a different host port:
+
+```env
+DOCKER_APP_PORT=8080
+DOCKER_NEXTAUTH_URL=http://localhost:8080
+DOCKER_NEXT_PUBLIC_APP_URL=http://localhost:8080
+```
+
+### Manual local setup
+
 Install dependencies:
 
 ```bash
@@ -91,7 +143,9 @@ checkout.session.completed
 
 ## Deployment Notes
 
-This project uses Next.js standalone output. After building, copy static assets and public files into the standalone runtime:
+This project uses Next.js standalone output. The Docker image already copies the required standalone runtime, static assets, and public files.
+
+If you deploy manually without Docker, copy static assets and public files into the standalone runtime after building:
 
 ```bash
 npm run build
@@ -104,6 +158,40 @@ node .next/standalone/server.js
 ```
 
 For uploaded files, set `UPLOAD_DIR` to a persistent directory on your server.
+
+### Docker operations
+
+Start in the background:
+
+```bash
+docker compose up --build -d
+```
+
+View logs:
+
+```bash
+docker compose logs -f web
+```
+
+Stop services:
+
+```bash
+docker compose down
+```
+
+Update after pulling new code:
+
+```bash
+docker compose up --build -d
+```
+
+Backup the Docker PostgreSQL database:
+
+```bash
+docker compose exec db pg_dump -U open_ea_market open_ea_market > open-ea-market-backup.sql
+```
+
+Uploaded product files are stored in the `uploads_data` Docker volume.
 
 ## Repository Safety
 
