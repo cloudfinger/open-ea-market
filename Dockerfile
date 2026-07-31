@@ -28,6 +28,7 @@ ENV UPLOAD_DIR=/app/uploads
 
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
+COPY scripts ./scripts
 RUN npm ci --omit=dev \
   && npm cache clean --force
 

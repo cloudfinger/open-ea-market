@@ -47,6 +47,7 @@ Docker Compose will:
 - build the Next.js standalone server
 - wait for the database
 - run `prisma db push`
+- create the default admin account from environment variables
 - start the web app on port `3000`
 - keep uploads in a Docker volume
 
@@ -71,6 +72,8 @@ DOCKER_NEXTAUTH_SECRET=replace-with-a-long-random-secret
 DOCKER_DOWNLOAD_SECRET=replace-with-a-long-random-secret
 DOCKER_POSTGRES_PASSWORD=replace-with-a-strong-password
 DOCKER_DATABASE_URL=postgresql://open_ea_market:replace-with-a-strong-password@db:5432/open_ea_market
+DOCKER_DEFAULT_ADMIN_EMAIL=admin@your-domain.com
+DOCKER_DEFAULT_ADMIN_PASSWORD=replace-with-a-strong-admin-password
 ```
 
 If you want to expose a different host port:
@@ -104,6 +107,12 @@ npx prisma generate
 npx prisma db push
 ```
 
+Create the default admin account from `.env`:
+
+```bash
+npm run setup:admin
+```
+
 Run the development server:
 
 ```bash
@@ -111,6 +120,21 @@ npm run dev
 ```
 
 Open `http://localhost:3000/zh` in your browser.
+
+## Default Admin
+
+The first admin user can be created from environment variables:
+
+```env
+DEFAULT_ADMIN_EMAIL=admin@example.com
+DEFAULT_ADMIN_PASSWORD=change-this-admin-password
+DEFAULT_ADMIN_NAME=Admin
+DEFAULT_ADMIN_RESET_PASSWORD=false
+```
+
+Docker maps the same values from `DOCKER_DEFAULT_ADMIN_*`.
+
+Change the email and password before deploying a public website. If the admin user already exists, the setup script keeps the current password. Set `DEFAULT_ADMIN_RESET_PASSWORD=true` only when you intentionally want to reset it from the environment.
 
 ## Stripe
 

@@ -61,4 +61,6 @@ if [ "${RUN_PRISMA_PUSH:-true}" != "false" ]; then
   npx prisma db push
 fi
 
+node scripts/create-default-admin.js
+
 exec "$@"
