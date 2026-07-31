@@ -126,15 +126,15 @@ Open `http://localhost:3000/zh` in your browser.
 The first admin user can be created from environment variables:
 
 ```env
-DEFAULT_ADMIN_EMAIL=admin@example.com
-DEFAULT_ADMIN_PASSWORD=change-this-admin-password
+DEFAULT_ADMIN_EMAIL=admin@open.ea
+DEFAULT_ADMIN_PASSWORD=Admin123456
 DEFAULT_ADMIN_NAME=Admin
 DEFAULT_ADMIN_RESET_PASSWORD=false
 ```
 
 Docker maps the same values from `DOCKER_DEFAULT_ADMIN_*`.
 
-Change the email and password before deploying a public website. If the admin user already exists, the setup script keeps the current password. Set `DEFAULT_ADMIN_RESET_PASSWORD=true` only when you intentionally want to reset it from the environment.
+The sample default login is `admin@open.ea` / `Admin123456`. If the admin user already exists, the setup script keeps the current password, so a password changed inside the website will not be overwritten on restart. Set `DEFAULT_ADMIN_RESET_PASSWORD=true` only when you intentionally want to reset it from the environment.
 
 ## Stripe
 
