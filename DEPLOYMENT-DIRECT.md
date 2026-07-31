@@ -53,7 +53,7 @@ http://your-server-ip:6666
 ```
 
 Default admin login:
-- Email: `admin@gmail.com`
+- Email: `admin@open.ea`
 - Password: `Admin123456`
 
 ---
