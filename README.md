@@ -6,7 +6,15 @@ Open EA Market is an open-source marketplace and membership platform for selling
 
 It is designed as a self-hosted, Docker-friendly alternative for creators who want to run their own EA store, manage VIP access, accept payments, send account emails, and control their customer data.
 
-![Open EA Market storefront](docs/assets/open-ea-market-home.png)
+## Preview
+
+### Desktop UI
+
+![Open EA Market desktop UI](docs/assets/open-ea-market-desktop.png)
+
+### Mobile UI
+
+![Open EA Market mobile UI](docs/assets/open-ea-market-mobile.png)
 
 ## What You Get
 
