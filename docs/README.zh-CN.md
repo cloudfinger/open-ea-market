@@ -263,4 +263,6 @@ node .next/standalone/server.js
 
 ## License
 
-License not selected yet.
+MIT License.
+
+Copyright (c) 2026 Cloudfinger.

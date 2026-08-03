@@ -297,4 +297,6 @@ Use `.env.docker.example` as the Docker deployment template and `.env.example` a
 
 ## License
 
-License not selected yet.
+MIT License.
+
+Copyright (c) 2026 Cloudfinger.
